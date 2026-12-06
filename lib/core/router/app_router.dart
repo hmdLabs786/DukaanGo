@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../presentation/providers/auth_provider.dart';
+import '../../presentation/screens/home/home_screen.dart';
+import '../../presentation/screens/onboarding/auth_screen.dart';
+import '../../presentation/screens/onboarding/onboarding_screen.dart';
+import '../../presentation/screens/onboarding/profile_setup_screen.dart';
+import '../../presentation/screens/onboarding/splash_screen.dart';
 import '../../presentation/screens/placeholder_screen.dart';
 import '../../presentation/screens/shell/main_shell_screen.dart';
 import 'app_routes.dart';
@@ -18,28 +23,19 @@ class AppRouter {
       routes: [
         GoRoute(
           path: AppRoutes.splash,
-          builder: (context, state) => const PlaceholderScreen(
-            title: 'DukaanGo',
-            subtitle: 'Initializing...',
-          ),
+          builder: (context, state) => const SplashScreen(),
         ),
         GoRoute(
           path: AppRoutes.onboarding,
-          builder: (context, state) => const PlaceholderScreen(
-            title: 'Welcome to DukaanGo',
-          ),
+          builder: (context, state) => const OnboardingScreen(),
         ),
         GoRoute(
           path: AppRoutes.auth,
-          builder: (context, state) => const PlaceholderScreen(
-            title: 'Sign In',
-          ),
+          builder: (context, state) => const AuthScreen(),
         ),
         GoRoute(
           path: AppRoutes.profileSetup,
-          builder: (context, state) => const PlaceholderScreen(
-            title: 'Profile Setup',
-          ),
+          builder: (context, state) => const ProfileSetupScreen(),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
@@ -50,9 +46,7 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.home,
-                  builder: (context, state) => const PlaceholderScreen(
-                    title: 'Home',
-                  ),
+                  builder: (context, state) => const HomeScreen(),
                 ),
               ],
             ),
