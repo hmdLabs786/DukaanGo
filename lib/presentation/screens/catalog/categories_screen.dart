@@ -214,7 +214,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                   crossAxisCount: crossAxisCount,
                                   mainAxisSpacing: 12,
                                   crossAxisSpacing: 12,
-                                  childAspectRatio: 0.64,
+                                  childAspectRatio: 0.74,
                                 ),
                                 itemCount: catalog.filteredProducts.length,
                                 itemBuilder: (context, index) {

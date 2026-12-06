@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/models/models.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../widgets/green_curved_header.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/product_image.dart';
 import '../../widgets/section_header.dart';
@@ -30,9 +32,27 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  Color _parseHex(String hex) {
-    final clean = hex.replaceFirst('#', '');
-    return Color(int.parse('FF$clean', radix: 16));
+  String _shortCategoryLabel(String name) {
+    switch (name) {
+      case 'Fresh Fruits':
+        return 'Fruits';
+      case 'Farm Vegetables':
+        return 'Veggies';
+      case 'Dairy & Eggs':
+        return 'Dairy';
+      case 'Bakery & Breakfast':
+        return 'Bakery';
+      case 'Tea & Beverages':
+        return 'Drinks';
+      case 'Pantry & Spices':
+        return 'Spices';
+      case 'Snacks & Sweets':
+        return 'Snacks';
+      case 'Household Essentials':
+        return 'Home';
+      default:
+        return name;
+    }
   }
 
   void _showAddressPicker(BuildContext context) {
@@ -62,16 +82,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       addr.label.toLowerCase() == 'office'
                           ? Icons.work_outline
                           : Icons.home_outlined,
-                      color: isSelected
-                          ? Theme.of(sheetContext).colorScheme.primary
-                          : null,
+                      color: isSelected ? AppColors.primary : null,
                     ),
                     title: Text('${addr.label} • ${addr.area}'),
-                    subtitle: Text(addr.formattedSummary, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      addr.formattedSummary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: isSelected
-                        ? Icon(
+                        ? const Icon(
                             Icons.check_circle,
-                            color: Theme.of(sheetContext).colorScheme.primary,
+                            color: AppColors.primary,
                           )
                         : null,
                     onTap: () {
@@ -106,157 +128,140 @@ class _HomeScreenState extends State<HomeScreen> {
     final activeAddress = auth.selectedAddress;
 
     return Scaffold(
-      body: SafeArea(
-        child: catalog.isLoading && catalog.allProducts.isEmpty
-            ? const LoadingStateView(message: 'Loading fresh groceries...')
-            : catalog.errorMessage != null && catalog.allProducts.isEmpty
-                ? ErrorStateView(
-                    message: catalog.errorMessage!,
-                    onRetry: catalog.loadCatalog,
-                  )
-                : RefreshIndicator(
-                    onRefresh: catalog.loadCatalog,
-                    child: CustomScrollView(
-                      slivers: [
-                        // Top Header
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: InkWell(
-                                    onTap: () => _showAddressPicker(context),
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 4,
-                                      ),
-                                      child: Row(
+      body: catalog.isLoading && catalog.allProducts.isEmpty
+          ? const LoadingStateView(message: 'Loading fresh groceries...')
+          : catalog.errorMessage != null && catalog.allProducts.isEmpty
+              ? ErrorStateView(
+                  message: catalog.errorMessage!,
+                  onRetry: catalog.loadCatalog,
+                )
+              : RefreshIndicator(
+                  onRefresh: catalog.loadCatalog,
+                  child: CustomScrollView(
+                    slivers: [
+                      // Curved Emerald Header with Location & Search
+                      SliverToBoxAdapter(
+                        child: GreenCurvedHeader(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  HeaderCircleButton(
+                                    icon: Icons.person_outline_rounded,
+                                    onTap: () => context.go(AppRoutes.profile),
+                                  ),
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: () => _showAddressPicker(context),
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Column(
                                         children: [
-                                          Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: theme
-                                                  .colorScheme.primaryContainer,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                            child: Icon(
-                                              Icons.location_on,
-                                              size: 20,
-                                              color: theme.colorScheme
-                                                  .onPrimaryContainer,
+                                          Text(
+                                            'Location',
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.8),
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'Delivering to',
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.location_on,
+                                                color: Colors.white,
+                                                size: 15,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Flexible(
+                                                child: Text(
+                                                  activeAddress != null
+                                                      ? '${activeAddress.area}, ${activeAddress.city}'
+                                                      : 'Select Address',
                                                   style: theme
-                                                      .textTheme.labelSmall,
+                                                      .textTheme.titleSmall
+                                                      ?.copyWith(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
-                                                Row(
-                                                  children: [
-                                                    Flexible(
-                                                      child: Text(
-                                                        activeAddress != null
-                                                            ? '${activeAddress.label} • ${activeAddress.area}, ${activeAddress.city}'
-                                                            : 'Select Address',
-                                                        style: theme.textTheme
-                                                            .titleSmall
-                                                            ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                    ),
-                                                    const Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_rounded,
-                                                      size: 18,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
+                                              ),
+                                              const Icon(
+                                                Icons.keyboard_arrow_down,
+                                                color: Colors.white,
+                                                size: 18,
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
-                                ),
-                                IconButton(
-                                  onPressed: () =>
-                                      context.push(AppRoutes.notifications),
-                                  icon: Badge(
-                                    isLabelVisible: unreadCount > 0,
-                                    label: Text('$unreadCount'),
-                                    child: const Icon(
-                                      Icons.notifications_outlined,
-                                    ),
+                                  HeaderCircleButton(
+                                    icon: Icons.notifications_outlined,
+                                    badgeCount: unreadCount,
+                                    onTap: () =>
+                                        context.push(AppRoutes.notifications),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Search Bar
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                            child: InkWell(
-                              onTap: () => context.go(AppRoutes.categories),
-                              borderRadius: BorderRadius.circular(14),
-                              child: Container(
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: theme.colorScheme.outline,
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              // Pure-white pill search bar
+                              InkWell(
+                                onTap: () => context.go(AppRoutes.categories),
+                                borderRadius: BorderRadius.circular(28),
+                                child: Container(
+                                  height: 46,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
                                   ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.search,
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      'Search mangoes, milk, atta, tea...',
-                                      style:
-                                          theme.textTheme.bodyMedium?.copyWith(
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.search_rounded,
+                                        color: AppColors.primary,
+                                        size: 20,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          'Search Your Groceries...',
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
+                      ),
 
-                        // Promo Banner Carousel
-                        if (catalog.promoBanners.isNotEmpty)
-                          SliverToBoxAdapter(
+                      // Promo Banner Carousel
+                      if (catalog.promoBanners.isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 16),
                             child: Column(
                               children: [
                                 SizedBox(
-                                  height: 156,
+                                  height: 148,
                                   child: PageView.builder(
                                     controller: _bannerController,
                                     itemCount: catalog.promoBanners.length,
@@ -267,10 +272,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                           catalog.promoBanners[index];
                                       return _PromoBannerCard(
                                         banner: banner,
-                                        startColor:
-                                            _parseHex(banner.gradientStartHex),
-                                        endColor:
-                                            _parseHex(banner.gradientEndHex),
                                         onCopyCode: () {
                                           Clipboard.setData(
                                             ClipboardData(
@@ -283,8 +284,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                               content: Text(
                                                 'Promo code ${banner.promoCode} copied!',
                                               ),
-                                              duration:
-                                                  const Duration(seconds: 2),
                                             ),
                                           );
                                         },
@@ -317,8 +316,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         height: 6,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? theme.colorScheme.primary
-                                              : theme.colorScheme.outline,
+                                              ? AppColors.primary
+                                              : AppColors.border,
                                           borderRadius:
                                               BorderRadius.circular(3),
                                         ),
@@ -329,120 +328,110 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
+                        ),
 
-                        // Categories Strip
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
-                            child: SectionHeader(
-                              title: 'Shop by Category',
-                              actionLabel: 'See All',
-                              onAction: () {
-                                catalog.clearFilters();
-                                context.go(AppRoutes.categories);
-                              },
-                            ),
+                      // Categories Strip
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+                          child: SectionHeader(
+                            title: 'Categories',
+                            actionLabel: 'See all',
+                            onAction: () {
+                              catalog.clearFilters();
+                              context.go(AppRoutes.categories);
+                            },
                           ),
                         ),
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: 100,
-                            child: ListView.separated(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              scrollDirection: Axis.horizontal,
-                              itemCount: catalog.categories.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 12),
-                              itemBuilder: (context, index) {
-                                final cat = catalog.categories[index];
-                                final tint =
-                                    ProductImage.colorForCategory(cat.id);
-                                return InkWell(
-                                  onTap: () {
-                                    catalog.setCategoryFilter(cat.id);
-                                    context.go(AppRoutes.categories);
-                                  },
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: SizedBox(
-                                    width: 76,
-                                    child: Column(
-                                      children: [
-                                        Container(
-                                          width: 56,
-                                          height: 56,
-                                          decoration: BoxDecoration(
-                                            color: tint.withValues(alpha: 0.12),
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                          ),
-                                          child: Icon(
-                                            ProductImage.iconForCategory(
-                                              cat.id,
-                                            ),
-                                            color: tint,
-                                            size: 26,
-                                          ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: 94,
+                          child: ListView.separated(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: catalog.categories.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 14),
+                            itemBuilder: (context, index) {
+                              final cat = catalog.categories[index];
+                              return InkWell(
+                                onTap: () {
+                                  catalog.setCategoryFilter(cat.id);
+                                  context.go(AppRoutes.categories);
+                                },
+                                borderRadius: BorderRadius.circular(14),
+                                child: SizedBox(
+                                  width: 66,
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 62,
+                                        height: 62,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.primaryContainer,
+                                          shape: BoxShape.circle,
                                         ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          cat.name,
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(
-                                            color: theme.colorScheme.onSurface,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                          maxLines: 2,
-                                          textAlign: TextAlign.center,
-                                          overflow: TextOverflow.ellipsis,
+                                        child: Icon(
+                                          ProductImage.iconForCategory(cat.id),
+                                          color: AppColors.primary,
+                                          size: 26,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        _shortCategoryLabel(cat.name),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: theme.colorScheme.onSurface,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              );
+                            },
                           ),
                         ),
+                      ),
 
-                        // Product Shelves
-                        _ProductShelf(
-                          title: 'Featured Essentials',
-                          products: catalog.featuredProducts,
-                          onSeeAll: () => context.go(AppRoutes.categories),
-                        ),
-                        _ProductShelf(
-                          title: 'Best Sellers in Pakistan',
-                          products: catalog.bestSellerProducts,
-                          onSeeAll: () => context.go(AppRoutes.categories),
-                        ),
-                        _ProductShelf(
-                          title: 'Recently Added',
-                          products: catalog.recentlyAddedProducts,
-                          onSeeAll: () => context.go(AppRoutes.categories),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: 24),
-                        ),
-                      ],
-                    ),
+                      // Product Shelves
+                      _ProductShelf(
+                        title: 'Popular',
+                        products: catalog.featuredProducts,
+                        onSeeAll: () => context.go(AppRoutes.categories),
+                      ),
+                      _ProductShelf(
+                        title: 'Best Sellers',
+                        products: catalog.bestSellerProducts,
+                        onSeeAll: () => context.go(AppRoutes.categories),
+                      ),
+                      _ProductShelf(
+                        title: 'Recently Added',
+                        products: catalog.recentlyAddedProducts,
+                        onSeeAll: () => context.go(AppRoutes.categories),
+                      ),
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: 24),
+                      ),
+                    ],
                   ),
-      ),
+                ),
     );
   }
 }
 
 class _PromoBannerCard extends StatelessWidget {
   final PromoBanner banner;
-  final Color startColor;
-  final Color endColor;
   final VoidCallback onCopyCode;
   final VoidCallback onTapCta;
 
   const _PromoBannerCard({
     required this.banner,
-    required this.startColor,
-    required this.endColor,
     required this.onCopyCode,
     required this.onTapCta,
   });
@@ -454,100 +443,108 @@ class _PromoBannerCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 6),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [startColor, endColor],
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, Color(0xFF149E47)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              banner.badgeText,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 10,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            banner.title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            banner.subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const Spacer(),
-          Row(
-            children: [
-              InkWell(
-                onTap: onCopyCode,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        banner.promoCode,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: startColor,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.copy_rounded, size: 13, color: startColor),
-                    ],
-                  ),
-                ),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: onTapCta,
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: const Row(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Shop Now'),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, size: 16),
+                    Text(
+                      banner.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      banner.subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 11.5,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
-              ),
-            ],
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: onTapCta,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Shop Now',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: onCopyCode,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          banner.promoCode,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.shopping_basket_rounded,
+              color: Colors.white,
+              size: 34,
+            ),
           ),
         ],
       ),
@@ -579,12 +576,12 @@ class _ProductShelf extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
             child: SectionHeader(
               title: title,
-              actionLabel: 'See All',
+              actionLabel: 'See all',
               onAction: onSeeAll,
             ),
           ),
           SizedBox(
-            height: 268,
+            height: 232,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,

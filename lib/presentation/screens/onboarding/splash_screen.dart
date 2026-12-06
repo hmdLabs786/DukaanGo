@@ -1,95 +1,117 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/dukaango_logo.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _bootstrapAndNavigate();
+  }
+
+  Future<void> _bootstrapAndNavigate() async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isInitialized) {
+      await auth.init();
+    }
+    await Future.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+
+    if (!auth.hasCompletedOnboarding) {
+      context.go(AppRoutes.onboarding);
+    } else if (!auth.isAuthenticated) {
+      context.go(AppRoutes.auth);
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Composed Vector Logo Emblem (Shopping Bag + Fresh Leaf)
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: const Stack(
-                  alignment: Alignment.center,
+      body: Stack(
+        children: [
+          // Subtle botanical background pattern
+          Positioned(
+            top: -30,
+            right: -30,
+            child: Transform.rotate(
+              angle: -0.4,
+              child: const Icon(
+                Icons.eco_rounded,
+                size: 180,
+                color: AppColors.primaryLight,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 40,
+            left: -40,
+            child: Transform.rotate(
+              angle: 0.3,
+              child: Icon(
+                Icons.eco_rounded,
+                size: 160,
+                color: AppColors.primaryLight.withValues(alpha: 0.65),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: Column(
                   children: [
-                    Icon(
-                      Icons.shopping_bag_rounded,
-                      size: 48,
-                      color: AppColors.primary,
-                    ),
-                    Positioned(
-                      top: 18,
-                      right: 20,
-                      child: Icon(
-                        Icons.eco_rounded,
-                        size: 22,
-                        color: AppColors.accent,
+                    const Spacer(),
+                    const DukaanGoLogo(size: 88, color: Colors.white),
+                    const SizedBox(height: 18),
+                    Text(
+                      AppConstants.appName,
+                      style: theme.textTheme.headlineLarge?.copyWith(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      AppConstants.appTagline,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const Spacer(),
+                    Text(
+                      'By ${AppConstants.studioName}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(
-                AppConstants.appName,
-                style: theme.textTheme.headlineLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'By ${AppConstants.studioName}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40),
-              const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

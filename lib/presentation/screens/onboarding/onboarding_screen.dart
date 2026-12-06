@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 
@@ -45,6 +47,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  Future<void> _finishOnboarding() async {
+    await context.read<AuthProvider>().completeOnboarding();
+    if (mounted) {
+      context.go(AppRoutes.auth);
+    }
+  }
+
   void _nextOrFinish() {
     if (_currentPage < _slides.length - 1) {
       _pageController.nextPage(
@@ -52,7 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeOutCubic,
       );
     } else {
-      context.read<AuthProvider>().completeOnboarding();
+      _finishOnboarding();
     }
   }
 
@@ -68,8 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () =>
-                    context.read<AuthProvider>().completeOnboarding(),
+                onPressed: _finishOnboarding,
                 child: const Text('Skip'),
               ),
             ),

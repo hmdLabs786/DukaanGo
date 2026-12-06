@@ -116,6 +116,15 @@ class AppTheme {
           side: BorderSide(color: borderColor, width: 1),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.textPrimary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: inputFill,

@@ -97,6 +97,8 @@ class ProductImage extends StatelessWidget {
         imageUrl,
         width: width,
         height: height,
+        cacheWidth: 320,
+        cacheHeight: 320,
         fit: fit,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (wasSynchronouslyLoaded) return child;
