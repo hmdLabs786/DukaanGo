@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../presentation/providers/auth_provider.dart';
+import '../../presentation/screens/cart/cart_screen.dart';
+import '../../presentation/screens/catalog/categories_screen.dart';
+import '../../presentation/screens/catalog/product_detail_screen.dart';
+import '../../presentation/screens/checkout/checkout_screen.dart';
+import '../../presentation/screens/checkout/order_confirmation_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/onboarding/auth_screen.dart';
 import '../../presentation/screens/onboarding/onboarding_screen.dart';
 import '../../presentation/screens/onboarding/profile_setup_screen.dart';
 import '../../presentation/screens/onboarding/splash_screen.dart';
+import '../../presentation/screens/orders/order_detail_screen.dart';
+import '../../presentation/screens/orders/orders_screen.dart';
 import '../../presentation/screens/placeholder_screen.dart';
 import '../../presentation/screens/shell/main_shell_screen.dart';
 import 'app_routes.dart';
@@ -54,9 +61,7 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.categories,
-                  builder: (context, state) => const PlaceholderScreen(
-                    title: 'Categories',
-                  ),
+                  builder: (context, state) => const CategoriesScreen(),
                 ),
               ],
             ),
@@ -64,9 +69,7 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.cart,
-                  builder: (context, state) => const PlaceholderScreen(
-                    title: 'Cart',
-                  ),
+                  builder: (context, state) => const CartScreen(),
                 ),
               ],
             ),
@@ -74,9 +77,7 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.orders,
-                  builder: (context, state) => const PlaceholderScreen(
-                    title: 'Orders',
-                  ),
+                  builder: (context, state) => const OrdersScreen(),
                 ),
               ],
             ),
@@ -96,36 +97,25 @@ class AppRouter {
           path: AppRoutes.productDetail,
           builder: (context, state) {
             final id = state.pathParameters['id'] ?? '';
-            return PlaceholderScreen(
-              title: 'Product Detail',
-              subtitle: 'Product ID: $id',
-            );
+            return ProductDetailScreen(productId: id);
           },
         ),
         GoRoute(
           path: AppRoutes.checkout,
-          builder: (context, state) => const PlaceholderScreen(
-            title: 'Checkout',
-          ),
+          builder: (context, state) => const CheckoutScreen(),
         ),
         GoRoute(
           path: AppRoutes.orderConfirmation,
           builder: (context, state) {
             final id = state.pathParameters['id'] ?? '';
-            return PlaceholderScreen(
-              title: 'Order Confirmed',
-              subtitle: 'Order ID: $id',
-            );
+            return OrderConfirmationScreen(orderId: id);
           },
         ),
         GoRoute(
           path: AppRoutes.orderDetail,
           builder: (context, state) {
             final id = state.pathParameters['id'] ?? '';
-            return PlaceholderScreen(
-              title: 'Order Tracking',
-              subtitle: 'Order ID: $id',
-            );
+            return OrderDetailScreen(orderId: id);
           },
         ),
         GoRoute(
